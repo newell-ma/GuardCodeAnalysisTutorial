@@ -34,11 +34,53 @@ cd ..
 dotnet sln add .\codeAnalysis\Tutorial.GuardAnalyzer\Tutorial.GuardAnalyzer.csproj
 ```
 
-Reference the analyzer project from the project to be analyzed.
+There are a few more properties to add to the project file and package references to make this look like an analyzer project.
+
+
+
 ```xml
+<Project Sdk="Microsoft.NET.Sdk">
+<!-- This is a Roslyn analyser project-->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExendedAnalyzerRules>true</EnforceExendedAnalyzerRules>
+  </PropertyGroup>
+
   <ItemGroup>
-    <ProjectReference Include="..\..\codeAnalysis\Tutorial.GuardAnalyzer\Tutorial.GuardAnalyzer.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="All"/>
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0"/>
   </ItemGroup>
+
+</Project>
+```
+
+Add a reference to the analyzer project in the project you want to analyze.
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference 
+      Include="..\..\codeAnalysis\Tutorial.GuardAnalyzer\Tutorial.GuardAnalyzer.csproj" 
+      OutputItemType="Analyzer" 
+      ReferenceOutputAssembly="false" 
+      PrivateAssets="All" />
+  </ItemGroup>
+
+</Project>
+
 ```
 
   - OutputItemType="Analyzer": Required to ensure the project is treated as an analyzer.

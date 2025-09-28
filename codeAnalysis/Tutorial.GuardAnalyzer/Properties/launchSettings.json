@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Demo Lib": {
+      "commandName": "DebugRoslynComponent",
+      "targetProject": "..\\..\\src\\Tutorial.DemoLib\\Tutorial.DemoLib.csproj"
+    }
+  }
+}

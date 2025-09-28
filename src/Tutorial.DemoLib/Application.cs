@@ -1,19 +1,23 @@
-﻿namespace Tutorial.DemoLib;
+﻿using System;
 
-
-/// <summary>
-/// An example of a class where the constructor checks for null arguments.
-/// </summary>
-public class Application
+namespace Tutorial.DemoLib
 {
-    private readonly string _name;
 
-    public Application(string name)
+    /// <summary>
+    /// An example of a class where the constructor checks for null arguments.
+    /// </summary>
+    public class Application
     {
-        if (name is null)
+        private readonly string _name;
+
+        public Application(string name)
         {
-            throw new ArgumentNullException(nameof(name));
+            if (name is null)
+            {
+                throw new ArgumentNullException(nameof(name));
+            }
+            _name = name;
         }
-        _name = name;
     }
+
 }

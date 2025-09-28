@@ -1,13 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
+    <TargetFrameworks>net472;net9.0;net8.0</TargetFrameworks>
+	<GuardAnalyzerStrategy>Blam</GuardAnalyzerStrategy>
   </PropertyGroup>
 
+	<PropertyGroup Condition="'$(TargetFramework)' != 'net472'">
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
   <ItemGroup>
-    <ProjectReference Include="..\..\codeAnalysis\Tutorial.GuardAnalyzer\Tutorial.GuardAnalyzer.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="All"/>
+    <ProjectReference Include="..\..\codeAnalysis\Tutorial.GuardAnalyzer\Tutorial.GuardAnalyzer.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="All" />
+    <ProjectReference Include="..\..\Tutorial.GuardCodefix\Tutorial.GuardCodefix.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="All" />
   </ItemGroup>
 
 </Project>
