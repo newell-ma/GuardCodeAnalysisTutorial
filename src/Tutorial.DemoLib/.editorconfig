@@ -1,5 +1,5 @@
 [*.cs]
-dotnet_diagnostic.DEMO_0001.strategy = simple
+dotnet_diagnostic.DEMO_0001.strategy = complex
 
 
 # DEMO_0001: Missing guard clause
