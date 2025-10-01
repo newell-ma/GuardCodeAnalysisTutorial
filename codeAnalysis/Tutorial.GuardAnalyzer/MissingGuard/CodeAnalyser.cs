@@ -3,7 +3,6 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using System.Collections.Immutable;
-using System.Linq;
 
 namespace Tutorial.GuardAnalyzer.MissingGuard;
 
@@ -31,24 +30,79 @@ public class CodeAnalyser : DiagnosticAnalyzer
         context.RegisterSyntaxNodeAction(Analyse, SyntaxKind.ConstructorDeclaration);
     }
 
-    private void Analyse(SyntaxNodeAnalysisContext context)
+    public void Analyse(SyntaxNodeAnalysisContext context)
     {
         var ctor = (ConstructorDeclarationSyntax)context.Node;
+        if (ctor.Body == null) return; // ignore expression-bodied ctors
+
+        var semanticModel = context.SemanticModel;
+
         foreach (var parameter in ctor.ParameterList.Parameters)
         {
-            // naive check: see if parameter name is in any if-statement
-            var hasGuard = ctor.Body?.Statements
-                .OfType<IfStatementSyntax>()
-                .Any(s => s.Condition.ToString().Contains(parameter.Identifier.Text)) ?? false;
+            var paramSymbol = semanticModel.GetDeclaredSymbol(parameter, context.CancellationToken) as IParameterSymbol;
+            if (paramSymbol == null)
+                continue;
+
+            var nullAnnotation = paramSymbol.Type.NullableAnnotation;
+
+            bool hasGuard = false;
+
+            foreach (var statement in ctor.Body.Statements)
+            {
+                // Look at invocations
+                if (statement is ExpressionStatementSyntax exprStmt &&
+                    exprStmt.Expression is InvocationExpressionSyntax invocation)
+                {
+                    var invokedSymbol = semanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol as IMethodSymbol;
+                    if (invokedSymbol == null) continue;
+
+                    // Check for ArgumentNullException.ThrowIfNull(param)
+                    if (invokedSymbol.ContainingType.ToDisplayString() == "System.ArgumentNullException" &&
+                        invokedSymbol.Name == "ThrowIfNull" &&
+                        ReferencesParameter(invocation.ArgumentList.Arguments.FirstOrDefault(), paramSymbol, semanticModel))
+                    {
+                        hasGuard = true;
+                        break;
+                    }
+
+                    // Check for Guard.Against.Null(param, ...)
+                    if (invokedSymbol.ContainingType.Name == "Guard" &&
+                        invokedSymbol.Name == "Against" &&
+                        invocation.ToString().Contains(paramSymbol.Name))
+                    {
+                        hasGuard = true;
+                        break;
+                    }
+                }
+
+                // Look at if-statements
+                if (statement is IfStatementSyntax ifStmt)
+                {
+                    if (ifStmt.Condition.ToString().Contains(paramSymbol.Name) &&
+                        ifStmt.Statement.ToString().Contains("ArgumentNullException"))
+                    {
+                        hasGuard = true;
+                        break;
+                    }
+                }
+            }
+
             if (!hasGuard)
             {
                 context.ReportDiagnostic(
-                    Diagnostic.Create(
-                        Rule,
-                        parameter.Identifier.GetLocation(),
-                        ctor.Identifier.Text,
-                        parameter.Identifier.Text));
+
+                    Diagnostic.Create(Rule, parameter.Identifier.GetLocation(), ctor.Identifier.Text, parameter.Identifier.Text));
             }
         }
+
     }
+
+    private bool ReferencesParameter(ArgumentSyntax? arg, ISymbol paramSymbol, SemanticModel model)
+    {
+        if (arg == null) return false;
+
+        var argSymbol = model.GetSymbolInfo(arg.Expression).Symbol;
+        return SymbolEqualityComparer.Default.Equals(argSymbol, paramSymbol);
+    }
+
 }
