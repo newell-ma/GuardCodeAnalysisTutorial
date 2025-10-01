@@ -9,6 +9,7 @@ public class Package
 
     public Package(string name)
     {
+        //Guard.IsNotNull(name, nameof(name)); // Uncommenting this line would satisfy the analyzer
         _name = name;
     }
 }

@@ -37,6 +37,8 @@ public class CodeAnalyser : DiagnosticAnalyzer
 
         var semanticModel = context.SemanticModel;
 
+        // https://learn.microsoft.com/en-us/dotnet/csharp/roslyn-sdk/get-started/semantic-analysis
+
         foreach (var parameter in ctor.ParameterList.Parameters)
         {
             var paramSymbol = semanticModel.GetDeclaredSymbol(parameter, context.CancellationToken) as IParameterSymbol;
@@ -65,9 +67,9 @@ public class CodeAnalyser : DiagnosticAnalyzer
                         break;
                     }
 
-                    // Check for Guard.Against.Null(param, ...)
+                    // Check for Guard.IsNotNull(param, ...)
                     if (invokedSymbol.ContainingType.Name == "Guard" &&
-                        invokedSymbol.Name == "Against" &&
+                        invokedSymbol.Name == "IsNotNull" &&
                         invocation.ToString().Contains(paramSymbol.Name))
                     {
                         hasGuard = true;
@@ -105,4 +107,15 @@ public class CodeAnalyser : DiagnosticAnalyzer
         return SymbolEqualityComparer.Default.Equals(argSymbol, paramSymbol);
     }
 
+    /*
+     * A symbol is a representation of an entity within a program, such as a property or method. 
+     * Symbols are essential for obtaining information about the entity itself and its type. 
+     * They can be divided into two categories: symbols for getting information about the entity itself 
+     * and symbols for getting information about the entity type. 
+     * Each symbol contains information about the type and namespace of the element, 
+     * whether it was defined in the source code or an external library, 
+     * and details about its static, virtual, or other attributes. 
+     * This information is crucial for analyzing the semantics of the program and understanding the 
+     * relationships between different elements.
+     */
 }
