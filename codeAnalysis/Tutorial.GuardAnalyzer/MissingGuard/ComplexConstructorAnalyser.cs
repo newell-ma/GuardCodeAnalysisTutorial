@@ -15,8 +15,7 @@ class ComplexConstructorAnalyser : IConstructorAnalyser
 
         foreach (var parameter in ctor.ParameterList.Parameters)
         {
-            var paramSymbol = semanticModel.GetDeclaredSymbol(parameter, context.CancellationToken) as IParameterSymbol;
-            if (paramSymbol == null)
+            if (semanticModel.GetDeclaredSymbol(parameter, context.CancellationToken) is not IParameterSymbol paramSymbol)
                 continue;
 
             var nullAnnotation = paramSymbol.Type.NullableAnnotation;
@@ -29,8 +28,7 @@ class ComplexConstructorAnalyser : IConstructorAnalyser
                 if (statement is ExpressionStatementSyntax exprStmt &&
                     exprStmt.Expression is InvocationExpressionSyntax invocation)
                 {
-                    var invokedSymbol = semanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol as IMethodSymbol;
-                    if (invokedSymbol == null) continue;
+                    if (semanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol invokedSymbol) continue;
 
                     // Check for ArgumentNullException.ThrowIfNull(param)
                     if (invokedSymbol.ContainingType.ToDisplayString() == "System.ArgumentNullException" &&

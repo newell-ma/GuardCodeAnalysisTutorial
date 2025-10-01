@@ -3,7 +3,6 @@ using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using System;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
@@ -14,7 +13,7 @@ namespace Tutorial.GuardAnalyzer.MissingGuard;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(CodeFix))]
 public class CodeFix : CodeFixProvider
 {
-    private static readonly ImmutableArray<string> _fixableDiagnosticIds = ImmutableArray.Create("DEMO_0001");
+    private static readonly ImmutableArray<string> _fixableDiagnosticIds = ["DEMO_0001"];
     public sealed override ImmutableArray<string> FixableDiagnosticIds
         => _fixableDiagnosticIds;
 
@@ -31,8 +30,7 @@ public class CodeFix : CodeFixProvider
         var diagnosticSpan = diagnostic.Location.SourceSpan;
 
         // Find the parameter that triggered the diagnostic
-        var parameterNode = root.FindNode(diagnosticSpan) as ParameterSyntax;
-        if (parameterNode == null)
+        if (root.FindNode(diagnosticSpan) is not ParameterSyntax parameterNode)
         {
             return;
         }
@@ -54,9 +52,11 @@ public class CodeFix : CodeFixProvider
         var ctor = parameter.Ancestors().OfType<ConstructorDeclarationSyntax>().First();
         if (ctor.Body == null) return document; // skip if expression-bodied
 
-        // Create a guard clause: ArgumentNullException.ThrowIfNull(param);
+        var indent = GetIndent(ctor.Body);
+
+        // Use `indent` when generating your guard statement
         var guardStatement = SyntaxFactory.ParseStatement(
-            $"ArgumentNullException.ThrowIfNull({parameter.Identifier.Text});{Environment.NewLine}");
+            $"{indent}if ({parameter.Identifier.Text} is null){{throw new ArgumentNullException(nameof({parameter.Identifier.Text}));}}\r\n");
 
         // Insert it at the top of the constructor body
         var newCtor = ctor.WithBody(ctor.Body.WithStatements(
@@ -67,5 +67,16 @@ public class CodeFix : CodeFixProvider
             return document.WithSyntaxRoot(newRoot);
         }
         return document;
+    }
+
+    private static string GetIndent(BlockSyntax ctorBody)
+    {
+        var firstToken = ctorBody.OpenBraceToken.GetNextToken();
+        var leadingTrivia = firstToken.LeadingTrivia.ToFullString();
+
+        // Find the last line of trivia (usually the indent)
+        var lines = leadingTrivia.Split('\n');
+        var lastLine = lines.LastOrDefault()?.TrimEnd('\r') ?? "";
+        return lastLine;
     }
 }

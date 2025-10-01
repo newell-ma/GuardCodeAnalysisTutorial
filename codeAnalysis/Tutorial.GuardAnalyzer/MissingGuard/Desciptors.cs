@@ -4,7 +4,7 @@ namespace Tutorial.GuardAnalyzer.MissingGuard;
 
 public class Desciptors
 {
-    public static readonly DiagnosticDescriptor MissingGuardRule = new DiagnosticDescriptor(
+    public static readonly DiagnosticDescriptor MissingGuardRule = new(
         id: "DEMO_0001",
         title: "Missing guard clause",
         messageFormat: "Constructor '{0}' is missing a guard clause for parameter '{1}'",

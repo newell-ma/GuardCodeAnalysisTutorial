@@ -7,7 +7,6 @@ internal class DynamicConstructorAnalyser : IConstructorAnalyser
 {
     public void Analyze(SyntaxNodeAnalysisContext context)
     {
-        const string NullMessage = "Parameter is null";
         var options = context.Options.AnalyzerConfigOptionsProvider;
         var syntaxTreeOptions = options.GetOptions(context.Node.SyntaxTree);
 

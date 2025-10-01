@@ -10,12 +10,12 @@ namespace Tutorial.GuardAnalyzer.MissingGuard;
 public class CodeAnalyzer : DiagnosticAnalyzer
 {
 
-    private IConstructorAnalyser _analyser;
+    private readonly IConstructorAnalyser _analyser;
     private static readonly ImmutableArray<DiagnosticDescriptor> _supportedDiagnostics;
 
     static CodeAnalyzer()
     {
-        _supportedDiagnostics = ImmutableArray.Create(Desciptors.MissingGuardRule);
+        _supportedDiagnostics = [Desciptors.MissingGuardRule];
     }
 
     public CodeAnalyzer()
@@ -23,7 +23,7 @@ public class CodeAnalyzer : DiagnosticAnalyzer
         _analyser = new DynamicConstructorAnalyser();
     }
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Desciptors.MissingGuardRule);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Desciptors.MissingGuardRule];
 
     public override void Initialize(AnalysisContext context)
     {
