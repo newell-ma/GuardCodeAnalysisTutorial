@@ -1,4 +1,6 @@
-﻿namespace Tutorial.DemoLib;
+﻿using CommunityToolkit.Diagnostics;
+
+namespace Tutorial.DemoLib;
 
 /// <summary>
 /// an example of a class where constructor parameters are not checked for null
@@ -9,7 +11,7 @@ public class Package
 
     public Package(string name)
     {
-        //Guard.IsNotNull(name, nameof(name)); // Uncommenting this line would satisfy the analyzer
+        Guard.IsNotNull(name, nameof(name)); // Uncommenting this line would satisfy the analyzer
         _name = name;
     }
 }
